@@ -175,6 +175,12 @@ re-created in the ticket-recorder session on 9/26.
 
 ## Check-ins (Claude Code Routines)
 
+**GitHub access since 11/30:** the built-in GitHub MCP tools are retired; use `gh api` (REST
+only). The check-in prompts still say `run_workflow`; do it as
+`gh api -X POST repos/smcdonnough/ticket-recorder/actions/workflows/record.yml/dispatches -f ref=main -f 'inputs[show]=Musers'`
+(same for `wait.yml` with no inputs). Runs: `.../actions/workflows/<file>/runs?per_page=3`;
+steps: `.../actions/runs/<id>/jobs`; logs: `.../actions/jobs/<id>/logs`.
+
 Moved 9/26 from the old session (`session_01UCgeijFb58WcZUSZfjEds2`) to the ticket-recorder
 session (`session_01FPfwPSpAXKMqFaqoLuxdKy`): same prompt text and schedule, old ones deleted.
 Starting a show from the new session was checked the same day (a Musers start on a Saturday,
