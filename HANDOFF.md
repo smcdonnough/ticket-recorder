@@ -217,6 +217,11 @@ unrelated.
   record.sh skips non-forced runs more than 5.5 h before the end time (Musers before 3:35,
   Hardline before 13:35 CT); tested with a fake clock (skips at 3:17/13:30/3:30, records at
   14:02/4:07, forced runs unaffected). Runs created before the push still use the old code.
+  Status 19:45 UTC: 46615025401 hit its time limit 15:13; 46620388231 then started and runs
+  to ~21:08 UTC; the chain's Hardline dispatch 46728895541 is pending behind it. Sean
+  reminded 18:31, no answer yet. If nobody cancels, Hardline 12/1 starts ~3:08 PM CT (a later
+  scheduled trigger may replace the pending dispatch; either way one run, new code). Check
+  at the post-show check that the episode exists and note the missing opening minutes.
 
 - **Done 11/23: API key renewed.** 11/23 Musers failed with `401 invalid x-api-key`: Console
   keys expire on the term picked at creation (3 h, 1 d, 7 d, 30 d, custom, or Never; fixed for
