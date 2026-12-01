@@ -207,6 +207,17 @@ unrelated.
 
 ## Open items
 
+- **12/1: stale scheduled runs block the Hardline group.** Two of 11/30's Hardline cron
+  triggers arrived ~12 h late: run 46615025401 started 09:17 UTC (3:17 AM CT) and is
+  "recording Hardline" (old record.sh only skipped triggers after the end time); 46620388231
+  (09:49) is pending behind it. Left alone, the first hits its 355-min limit ~15:13 UTC, the
+  second then runs until ~21:08 UTC (3:08 PM CT), and the chain's 13:40 Hardline dispatch
+  waits behind it, losing ~10 min of the show. Cancelling them was refused by the auto-mode
+  classifier; asked Sean (12/1 ~4:20 AM CT) to cancel them or OK me doing it. Fix pushed:
+  record.sh skips non-forced runs more than 5.5 h before the end time (Musers before 3:35,
+  Hardline before 13:35 CT); tested with a fake clock (skips at 3:17/13:30/3:30, records at
+  14:02/4:07, forced runs unaffected). Runs created before the push still use the old code.
+
 - **Done 11/23: API key renewed.** 11/23 Musers failed with `401 invalid x-api-key`: Console
   keys expire on the term picked at creation (3 h, 1 d, 7 d, 30 d, custom, or Never; fixed for
   the key's life; Anthropic emails 7 days ahead for 14+ day keys). Sean's key list showed both

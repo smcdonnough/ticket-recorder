@@ -31,6 +31,14 @@ if [[ -z "${MAX_SECONDS:-}" ]] && (( $(date +%s) > END_EPOCH - 300 )); then
   # A backup trigger that fired after the show (another run already recorded it).
   echo "It's $(date +%H:%M) CT, past $END_CT. Nothing to record."; exit 0
 fi
+# A scheduled trigger that GitHub delays past midnight would otherwise record the next day's
+# show from the small hours, run into the job's time limit mid-show, and hold up the real run
+# behind it (12/1: two of 11/30's Hardline triggers started at 3:17 and 3:49 AM). Every real
+# start is under 5.5 h before the end time (the chain starts Musers 4:10, Hardline 13:40).
+if [[ "${FORCE:-}" != "1" && -z "${MAX_SECONDS:-}" ]] && (( $(date +%s) < END_EPOCH - 330 * 60 )); then
+  echo "It's $(date +%H:%M) CT, too early for $SHOW (ends $END_CT): a trigger GitHub held over from an earlier day. Skipping."
+  exit 0
+fi
 WORK="$(mktemp -d)"
 echo "Recording $SHOW until $(date -d @"$END_EPOCH" +%H:%M) CT"
 
