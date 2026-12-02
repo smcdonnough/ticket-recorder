@@ -220,8 +220,11 @@ unrelated.
   Status 19:45 UTC: 46615025401 hit its time limit 15:13; 46620388231 then started and runs
   to ~21:08 UTC; the chain's Hardline dispatch 46728895541 is pending behind it. Sean
   reminded 18:31, no answer yet. If nobody cancels, Hardline 12/1 starts ~3:08 PM CT (a later
-  scheduled trigger may replace the pending dispatch; either way one run, new code). Check
-  at the post-show check that the episode exists and note the missing opening minutes.
+  scheduled trigger may replace the pending dispatch; either way one run, new code).
+  Outcome: nobody cancelled; the stale run hit its limit 21:08:29 UTC and the chain's
+  dispatch 46728895541 started recording 21:08:34 (3:08 PM CT): episode 3:53 long, opening
+  ~7-8 min lost, in the feed 01:15 UTC ($0.61). No scheduled Hardline runs were created on
+  12/1 at all (cron dropped or delayed again); any late arrivals now skip.
 
 - **Done 11/23: API key renewed.** 11/23 Musers failed with `401 invalid x-api-key`: Console
   keys expire on the term picked at creation (3 h, 1 d, 7 d, 30 d, custom, or Never; fixed for
