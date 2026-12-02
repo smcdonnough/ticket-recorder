@@ -225,6 +225,9 @@ unrelated.
   dispatch 46728895541 started recording 21:08:34 (3:08 PM CT): episode 3:53 long, opening
   ~7-8 min lost, in the feed 01:15 UTC ($0.61). No scheduled Hardline runs were created on
   12/1 at all (cron dropped or delayed again); any late arrivals now skip.
+  Verified in production 12/2: held-over Musers triggers arrived 1:45 and 2:47 AM CT (runs
+  46835317623, 46844516335) and logged "too early for Musers ... Skipping." Without the fix
+  they would have held the Musers group past 4:10 and cost most of the 12/2 Musers.
 
 - **Done 11/23: API key renewed.** 11/23 Musers failed with `401 invalid x-api-key`: Console
   keys expire on the term picked at creation (3 h, 1 d, 7 d, 30 d, custom, or Never; fixed for
