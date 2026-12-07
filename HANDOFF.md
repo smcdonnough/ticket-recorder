@@ -316,6 +316,11 @@ unrelated.
   $0.62-0.75; 11/23 Musers redone after the key renewal, the 401 try cost nothing). No
   thinking spikes. November ~$23.65 with today's shows; December has 23 weekdays, ~$27 at
   ~$1.18/day. Drive 5.90 GB live (41 episodes 2.70 GB, 41 full 3.19 GB; oldest 10/29).
+- Weekly report 12/7: week of 11/30 $5.85, all 10 shows (Musers $0.47-0.51, Hardline
+  $0.60-0.65 except 11/30 Hardline $0.94: first slice 13,818 output tokens of thinking, the
+  third such spike after 11/11 and 11/19, ~$1/month). 12/1 Hardline lost its first ~8 min to
+  the stale run (Sean told). November came to ~$23.90. December so far $4.42 (4 days); 23
+  weekdays at ~$1.17 = ~$27. Drive not re-measured (5.90 GB on 11/30, steady at 30 days).
 - Drive storage: ~2.5 GB live on 10/5 (~290 MB per weekday). The cleanup trashes files, and
   trash counts toward his quota until Drive empties it after 30 days, so from late October the
   total heads for ~13 GB (30 days live + 30 in trash). If his quota is the free 15 GB, make the
