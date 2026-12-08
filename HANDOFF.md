@@ -14,7 +14,10 @@ re-created in the ticket-recorder session on 9/26.
    missing show and re-seed the chain (`wait.yml` with no inputs) if no link is running. The
    cron entries stay as a last backup; the per-show concurrency group de-dupes and late
    triggers exit cleanly once the show is over. A runner that hears nothing from the stream for
-   10 min hands the show to a fresh run (`attempt` input).
+   10 min hands the show to a fresh run (`attempt` input). Since 12/8 the chain also starts a
+   **backup** run (`backup: true`, group `record-<Show>-backup`, no Drive upload, no restart).
+   After the show it waits up to 20 min for another run's `audio` artifact; if one appears it
+   stops (its remove-ads shows "skipped", which is normal), otherwise it hands off its own copy.
 2. **Record** (`record.sh`). KTCK AAC stream (StreamTheWorld, HE-AACv2 48 kbps, ~22 MB/h). It
    reconnects on drops and records until 9:05 AM / 7:05 PM Central, then crops to air time ±2 min
    (Musers 6:00–9:00, Hardline 3:00–7:00; the 5:30 pregame is cropped by design). It uploads
@@ -206,6 +209,13 @@ Do not touch the pipeline-routine (job search) routines, e.g. "Morning Brief". T
 unrelated.
 
 ## Open items
+
+- **12/8 Musers lost.** The record runner (48036860010) "lost communication with the server" at
+  14:53 UTC (8:53 AM CT), 12 min before the end; no logs, no artifact, no Drive copy. No GitHub
+  incident was posted for that time. Fix: backup recording (see "What runs" step 1), pushed
+  0bcf1d4; test runs 48098390786 (main Test) + 48098395485 (backup Test) on 12/8.
+  Known gap: if the main run restarts mid-show (silent runner) it hands off a partial show and
+  the full backup copy is dropped.
 
 - **12/1: stale scheduled runs block the Hardline group.** Two of 11/30's Hardline cron
   triggers arrived ~12 h late: run 46615025401 started 09:17 UTC (3:17 AM CT) and is
