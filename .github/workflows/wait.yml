@@ -86,5 +86,9 @@ jobs:
           fi
           if (( left > 0 )); then sleep "$left"; fi
           gh workflow run record.yml -R "$GITHUB_REPOSITORY" --ref main -f show="$SHOW"
+          # A second recording on another runner, used only if the main one hands nothing off
+          # (12/8: the Musers runner lost contact at 8:53 AM). Its failure must not stop the chain.
+          gh workflow run record.yml -R "$GITHUB_REPOSITORY" --ref main -f show="$SHOW" -f backup=true \
+            || echo "::warning::Could not start the backup recording of $SHOW"
           echo "Started $SHOW at $(date '+%H:%M %Z')"
           if (( chain )); then gh workflow run wait.yml -R "$GITHUB_REPOSITORY" --ref main -f after="$target"; fi

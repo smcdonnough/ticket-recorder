@@ -24,9 +24,13 @@ on:
       attempt:
         description: Leave at 1 (raised when a silent runner hands the show to a fresh one)
         default: '1'
+      backup:
+        description: Backup copy (the starter sets it); used only if the main run hands nothing off
+        type: boolean
+        default: false
 
 concurrency:
-  group: record-${{ github.event.schedule && (startsWith(github.event.schedule, '47 9') || contains(github.event.schedule, ' 10 ') || contains(github.event.schedule, ' 11 ')) && 'Musers' || github.event.schedule && 'Hardline' || inputs.show }}
+  group: record-${{ github.event.schedule && (startsWith(github.event.schedule, '47 9') || contains(github.event.schedule, ' 10 ') || contains(github.event.schedule, ' 11 ')) && 'Musers' || github.event.schedule && 'Hardline' || inputs.show }}${{ inputs.backup && '-backup' || '' }}
   cancel-in-progress: false
 
 permissions:
@@ -36,12 +40,15 @@ permissions:
 jobs:
   record:
     runs-on: ubuntu-24.04
-    timeout-minutes: 355
+    # GitHub's ceiling. A backup Hardline run needs ~350: 5 h 25 m recording plus up to 20 min
+    # waiting to see whether the main run handed off.
+    timeout-minutes: 360
     outputs:
       recorded: ${{ steps.rec.outputs.recorded }}
       show: ${{ steps.rec.outputs.show }}
       day: ${{ steps.rec.outputs.day }}
       clock0: ${{ steps.rec.outputs.clock0 }}
+      needed: ${{ steps.need.outputs.needed }}
     steps:
       - uses: actions/checkout@v4
       # ffmpeg is only needed once recording ends. Installed in the background so a slow apt
@@ -51,10 +58,12 @@ jobs:
       - name: Record and upload
         id: rec
         env:
-          DRIVE_UPLOAD_URL: ${{ secrets.DRIVE_UPLOAD_URL }}
+          # A backup run keeps its copy off Drive (the main run uploads the full recording) and
+          # never restarts itself (ATTEMPT 4 turns that off in record.sh).
+          DRIVE_UPLOAD_URL: ${{ !inputs.backup && secrets.DRIVE_UPLOAD_URL || '' }}
           SCHEDULE: ${{ github.event.schedule }}
           SHOW_INPUT: ${{ inputs.show }}
-          ATTEMPT: ${{ inputs.attempt || '1' }}
+          ATTEMPT: ${{ inputs.backup && '4' || inputs.attempt || '1' }}
           OUT_DIR: ${{ runner.temp }}/out
         run: |
           # Which show this trigger is for; the UTC offset check in record.sh
@@ -82,18 +91,42 @@ jobs:
           SHOW: ${{ steps.rec.outputs.restart_show }}
           ATTEMPT: ${{ inputs.attempt || '1' }}
         run: gh workflow run record.yml -R "$GITHUB_REPOSITORY" --ref main -f show="$SHOW" -f attempt=$(( ATTEMPT + 1 ))
+      # 12/8: the runner recording the Musers lost contact with GitHub at 8:53 AM and the whole
+      # show went with it. The starter now runs a second, backup recording alongside each show.
+      # It hands its copy to ad removal only if no other run of this workflow handed off a
+      # recording in the 20 minutes after the show ended (the main run normally does so within a
+      # few minutes, and no other show ends within hours of this one).
+      - name: Backup only - is this copy needed?
+        id: need
+        if: ${{ inputs.backup && steps.rec.outputs.recorded == 'true' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHOW: ${{ steps.rec.outputs.show }}
+        run: |
+          since=$(date -u -d '-15 min' +%Y-%m-%dT%H:%M:%SZ)
+          for _ in $(seq 40); do
+            n=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=audio&per_page=30" \
+              --jq "[.artifacts[] | select(.workflow_run.id != $GITHUB_RUN_ID and .created_at >= \"$since\")] | length" || echo 0)
+            if (( ${n:-0} > 0 )); then
+              echo "The main run handed off $SHOW; this backup copy is not needed."
+              echo "needed=false" >> "$GITHUB_OUTPUT"; exit 0
+            fi
+            sleep 30
+          done
+          echo "::warning::No hand-off from the main run within 20 min; using this backup copy of $SHOW."
+          echo "needed=true" >> "$GITHUB_OUTPUT"
       # The repo is public, so the hand-off copy is encrypted. Kept 4 days so a failed ad
       # removal on a Friday can still be redone with reprocess.yml on Monday (10/23: the
       # Anthropic key stopped working and the fix needed Sean).
       - name: Encrypt recording for the next job
-        if: ${{ !cancelled() && steps.rec.outputs.recorded == 'true' }}
+        if: ${{ !cancelled() && steps.rec.outputs.recorded == 'true' && steps.need.outputs.needed != 'false' }}
         env:
           PASS: ${{ secrets.DRIVE_UPLOAD_URL }}
         run: |
           cd "${{ runner.temp }}/out"
           openssl enc -aes-256-cbc -pbkdf2 -pass env:PASS -in *.m4a -out audio.enc
       - uses: actions/upload-artifact@v4
-        if: ${{ !cancelled() && steps.rec.outputs.recorded == 'true' }}
+        if: ${{ !cancelled() && steps.rec.outputs.recorded == 'true' && steps.need.outputs.needed != 'false' }}
         with:
           name: audio
           path: ${{ runner.temp }}/out/audio.enc
@@ -110,7 +143,7 @@ jobs:
     needs: record
     # !cancelled(): a later failure in the record step (11/11: the Drive copy) must not drop a show
     # that was recorded and handed off.
-    if: ${{ !cancelled() && needs.record.outputs.recorded == 'true' }}
+    if: ${{ !cancelled() && needs.record.outputs.recorded == 'true' && needs.record.outputs.needed != 'false' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 300
     steps:
