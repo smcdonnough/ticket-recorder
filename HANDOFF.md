@@ -213,7 +213,16 @@ unrelated.
 - **12/8 Musers lost.** The record runner (48036860010) "lost communication with the server" at
   14:53 UTC (8:53 AM CT), 12 min before the end; no logs, no artifact, no Drive copy. No GitHub
   incident was posted for that time. Fix: backup recording (see "What runs" step 1), pushed
-  0bcf1d4; test runs 48098390786 (main Test) + 48098395485 (backup Test) on 12/8.
+  0bcf1d4, then 93e936a (backup counts only artifacts created after its own run). Tests 12/8:
+  48098390786 main Test failed (apt exit 100, see below) and its backup 48098395485 waited
+  20 min and handed off its own copy ($0.03, in the feed); pair 48113594178/48113599321: the
+  backup found the main's artifact 30 s after the end and stood down. Chain re-seeded 17:16 UTC
+  (48116192597, new code) so Hardline 12/8 gets a backup. Check-in prompts updated for two
+  runs per show. Three short "Test 2026-12-08" episodes are in the feed (the Drive connector
+  can't trash Apps Script files; the 30-day cleanup will).
+- **Record job ffmpeg from PyPI (39bd83c).** 12/8 apt failed outright (exit 100) on one runner
+  and took ~25 min on another. The record job now pip-installs the pinned imageio-ffmpeg
+  (2-min cap; installed in ~4 s in tests) and only falls back to background apt.
   Known gap: if the main run restarts mid-show (silent runner) it hands off a partial show and
   the full backup copy is dropped.
 
