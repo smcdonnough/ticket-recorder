@@ -102,9 +102,9 @@ jobs:
         run: gh workflow run record.yml -R "$GITHUB_REPOSITORY" --ref main -f show="$SHOW" -f attempt=$(( ATTEMPT + 1 ))
       # 12/8: the runner recording the Musers lost contact with GitHub at 8:53 AM and the whole
       # show went with it. The starter now runs a second, backup recording alongside each show.
-      # It hands its copy to ad removal only if no other run of this workflow handed off a
-      # recording in the 20 minutes after the show ended (the main run normally does so within a
-      # few minutes, and no other show ends within hours of this one).
+      # It hands its copy to ad removal only if no other run of this workflow has handed off a
+      # recording since this run started, by 20 min after the show ended (the main run normally
+      # does so within a few minutes; the previous show's hand-off came hours before this started).
       - name: Backup only - is this copy needed?
         id: need
         if: ${{ inputs.backup && steps.rec.outputs.recorded == 'true' }}
@@ -112,7 +112,14 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           SHOW: ${{ steps.rec.outputs.show }}
         run: |
-          since=$(date -u -d '-15 min' +%Y-%m-%dT%H:%M:%SZ)
+          since=""
+          for _ in 1 2 3; do
+            since=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" --jq .created_at) && [ -n "$since" ] && break
+            sleep 10
+          done
+          # Fallback: 6 h back still reaches past this show's start but not the previous show's hand-off.
+          [ -n "$since" ] || since=$(date -u -d '-6 hours' +%Y-%m-%dT%H:%M:%SZ)
+          echo "Looking for another run's hand-off since $since"
           for _ in $(seq 40); do
             n=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=audio&per_page=30" \
               --jq "[.artifacts[] | select(.workflow_run.id != $GITHUB_RUN_ID and .created_at >= \"$since\")] | length" || echo 0)
