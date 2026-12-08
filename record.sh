@@ -88,8 +88,9 @@ if [[ -n "${AIR_START:-}" ]]; then
   echo "Cropping to air time: ${CROP[*]:-(nothing to crop)}"
 fi
 OUT="$WORK/$SHOW $DAY ($(date -d "$DAY" +%a)) full with ads.m4a"
-# record.yml installs ffmpeg in the background while recording; wait for it, then install it
-# here if that hasn't worked (the lock timeout waits out an apt still running in the background).
+# record.yml sets FFMPEG to the PyPI build before recording, or else starts apt in the
+# background; wait for that, then install it here if it hasn't worked (the lock timeout waits out
+# an apt still running in the background).
 if ! command -v "$FFMPEG" >/dev/null; then
   echo "Waiting for ffmpeg..."
   for _ in $(seq 90); do command -v "$FFMPEG" >/dev/null && break; sleep 10; done

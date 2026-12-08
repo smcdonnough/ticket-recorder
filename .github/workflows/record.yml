@@ -51,10 +51,19 @@ jobs:
       needed: ${{ steps.need.outputs.needed }}
     steps:
       - uses: actions/checkout@v4
-      # ffmpeg is only needed once recording ends. Installed in the background so a slow apt
-      # mirror can't hold up the start (13 min on 10/1, 8+ min on 10/7); record.sh waits for it.
-      - name: Install ffmpeg (background)
-        run: (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg) > "$RUNNER_TEMP/apt.log" 2>&1 &
+      # ffmpeg is only needed once recording ends. First the static build from PyPI (as remove-ads
+      # has used since 11/5), capped at 2 min so it can't hold up the start; apt in the background
+      # only if that fails (12/8: apt failed with exit 100 on one test runner and took ~25 min on
+      # another; 13 min on 10/1). record.sh waits for whichever it gets.
+      - name: Install ffmpeg
+        run: |
+          if timeout 120 pip install -q "$(grep -i '^imageio-ffmpeg' requirements.txt)" &&
+             f=$(python -c 'import imageio_ffmpeg; print(imageio_ffmpeg.get_ffmpeg_exe())'); then
+            echo "FFMPEG=$f" >> "$GITHUB_ENV"; echo "ffmpeg: $f"
+          else
+            echo "::warning::PyPI ffmpeg failed; installing from apt in the background."
+            (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg) > "$RUNNER_TEMP/apt.log" 2>&1 &
+          fi
       - name: Record and upload
         id: rec
         env:
