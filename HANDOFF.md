@@ -219,7 +219,8 @@ unrelated.
   backup found the main's artifact 30 s after the end and stood down. Chain re-seeded 17:16 UTC
   (48116192597, new code) so Hardline 12/8 gets a backup. Check-in prompts updated for two
   runs per show. Three short "Test 2026-12-08" episodes are in the feed (the Drive connector
-  can't trash Apps Script files; the 30-day cleanup will).
+  can't trash Apps Script files; the 30-day cleanup will). First real pair, Hardline 12/8:
+  main 48144740408 handed off and published; backup 48144746742 stood down as designed.
 - **Record job ffmpeg from PyPI (39bd83c).** 12/8 apt failed outright (exit 100) on one runner
   and took ~25 min on another. The record job now pip-installs the pinned imageio-ffmpeg
   (2-min cap; installed in ~4 s in tests) and only falls back to background apt.
