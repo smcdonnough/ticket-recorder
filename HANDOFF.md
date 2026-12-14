@@ -341,6 +341,10 @@ unrelated.
   third such spike after 11/11 and 11/19, ~$1/month). 12/1 Hardline lost its first ~8 min to
   the stale run (Sean told). November came to ~$23.90. December so far $4.42 (4 days); 23
   weekdays at ~$1.17 = ~$27. Drive not re-measured (5.90 GB on 11/30, steady at 30 days).
+- Weekly report 12/14: week of 12/7 $5.31: 9 shows (12/8 Musers lost, cost nothing), Musers
+  $0.46-0.49, Hardline $0.61-0.67 except 12/7 Hardline $0.80 (second slice 6,722 output tokens
+  of thinking), plus $0.10 of 12/8 backup tests. December so far ~$9.73; 14 weekdays left at
+  ~$1.17 = ~$26 for the month. Backup runs cost nothing extra (no AI unless used).
 - Drive storage: ~2.5 GB live on 10/5 (~290 MB per weekday). The cleanup trashes files, and
   trash counts toward his quota until Drive empties it after 30 days, so from late October the
   total heads for ~13 GB (30 days live + 30 in trash). If his quota is the free 15 GB, make the
